@@ -35,3 +35,21 @@ test('rejects bad line items', () => {
   assert.throws(() => calculateTotals([{ sku: 'x', unitPriceCents: 1.5, quantity: 1 }], rules), RangeError);
   assert.throws(() => calculateTotals([{ sku: 'x', unitPriceCents: 100, quantity: 0 }], rules), RangeError);
 });
+
+test('applies a percentage coupon on top of the bulk discount', () => {
+  const totals = calculateTotals([{ sku: 'pen', unitPriceCents: 1000, quantity: 10 }], {
+    ...rules,
+    coupon: { percent: 10, minSubtotalCents: 2000 },
+  });
+  // 10000 - 5% bulk (500) = 9500, then 10% coupon (950)
+  assert.equal(totals.discountCents, 1450);
+  assert.equal(totals.totalCents, 8550 + 855);
+});
+
+test('ignores the coupon below its minimum subtotal', () => {
+  const totals = calculateTotals([{ sku: 'mug', unitPriceCents: 1200, quantity: 1 }], {
+    ...rules,
+    coupon: { percent: 10, minSubtotalCents: 2000 },
+  });
+  assert.equal(totals.discountCents, 0);
+});
