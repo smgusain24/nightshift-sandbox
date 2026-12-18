@@ -1,3 +1,14 @@
+/** Formats integer cents as a money string, e.g. 123456 -> "$1234.56". */
+export function formatCents(cents: number, currencySymbol = '$'): string {
+  if (!Number.isInteger(cents)) {
+    throw new TypeError('cents must be an integer');
+  }
+  const sign = cents < 0 ? '-' : '';
+  const whole = Math.abs(Math.floor(cents / 100));
+  const fraction = String(Math.abs(cents) % 100).padStart(2, '0');
+  return `${sign}${currencySymbol}${whole}.${fraction}`;
+}
+
 export interface LineItem {
   sku: string;
   /** Price of one unit, in integer cents. */
@@ -61,4 +72,16 @@ export function calculateTotals(items: readonly LineItem[], rules: PricingRules)
     shippingCents,
     totalCents: taxableCents + taxCents + shippingCents,
   };
+}
+
+/** Renders totals as the plain-text block printed at the bottom of a receipt. */
+export function formatReceipt(totals: OrderTotals, currencySymbol = '$'): string {
+  const lines: Array<[string, number]> = [['Subtotal', totals.subtotalCents]];
+  if (totals.discountCents > 0) {
+    lines.push(['Discount', -totals.discountCents]);
+  }
+  lines.push(['Tax', totals.taxCents], ['Shipping', totals.shippingCents], ['Total', totals.totalCents]);
+  return lines
+    .map(([label, cents]) => `${label.padEnd(10)}${formatCents(cents, currencySymbol).padStart(12)}`)
+    .join('\n');
 }

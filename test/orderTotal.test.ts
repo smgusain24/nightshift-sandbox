@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateTotals, type PricingRules } from '../src/orderTotal.ts';
+import { calculateTotals, formatCents, formatReceipt, type PricingRules } from '../src/orderTotal.ts';
 
 const rules: PricingRules = {
   taxRate: 0.1,
@@ -34,4 +34,32 @@ test('empty order costs nothing', () => {
 test('rejects bad line items', () => {
   assert.throws(() => calculateTotals([{ sku: 'x', unitPriceCents: 1.5, quantity: 1 }], rules), RangeError);
   assert.throws(() => calculateTotals([{ sku: 'x', unitPriceCents: 100, quantity: 0 }], rules), RangeError);
+});
+
+test('formats cents', () => {
+  assert.equal(formatCents(123456), '$1234.56');
+  assert.equal(formatCents(5), '$0.05');
+  assert.equal(formatCents(999, '€'), '€9.99');
+});
+
+test('formats refunds with a leading minus', () => {
+  assert.equal(formatCents(-500), '-$5.00');
+});
+
+test('rejects fractional cents', () => {
+  assert.throws(() => formatCents(1.5), TypeError);
+});
+
+test('renders a receipt block', () => {
+  const totals = calculateTotals([{ sku: 'pen', unitPriceCents: 600, quantity: 10 }], rules);
+  assert.equal(
+    formatReceipt(totals),
+    [
+      'Subtotal        $60.00',
+      'Discount        -$3.00',
+      'Tax              $5.70',
+      'Shipping         $0.00',
+      'Total           $62.70',
+    ].join('\n'),
+  );
 });
