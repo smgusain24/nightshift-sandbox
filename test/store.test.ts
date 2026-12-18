@@ -34,3 +34,32 @@ test('rejects invalid TTLs', () => {
   assert.throws(() => store.set('k', 'v', 0), RangeError);
   assert.throws(() => store.set('k', 'v', Number.POSITIVE_INFINITY), RangeError);
 });
+
+test('lists live entries in insertion order', () => {
+  let time = 0;
+  const store = new MemoryStore<number>({ now: () => time });
+  store.set('a', 1);
+  store.set('b', 2, 100);
+  store.set('c', 3);
+  assert.deepEqual(store.list(), [
+    ['a', 1],
+    ['b', 2],
+    ['c', 3],
+  ]);
+  time = 100;
+  assert.deepEqual(store.list(), [
+    ['a', 1],
+    ['c', 3],
+  ]);
+  assert.deepEqual(store.list(5), []);
+});
+
+test('reports remaining TTL', () => {
+  let time = 0;
+  const store = new MemoryStore<string>({ now: () => time });
+  store.set('token', 't', 1000);
+  store.set('config', 'c');
+  time = 250;
+  assert.equal(store.ttlRemaining('token'), 750);
+  assert.equal(store.ttlRemaining('config'), undefined);
+});
