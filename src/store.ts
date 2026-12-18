@@ -41,6 +41,30 @@ export class MemoryStore<V> {
     return this.entries.delete(key);
   }
 
+  /** Returns up to `limit` live entries starting at `offset`, in insertion order. */
+  list(offset = 0, limit = 20): Array<[string, V]> {
+    const live: Array<[string, V]> = [];
+    for (const [key, entry] of this.entries) {
+      if (!this.isExpired(entry)) {
+        live.push([key, entry.value]);
+      }
+    }
+    const page: Array<[string, V]> = [];
+    for (let i = offset; i <= offset + limit && i < live.length; i++) {
+      page.push(live[i]);
+    }
+    return page;
+  }
+
+  /** Milliseconds until `key` expires, or undefined if it never expires. */
+  ttlRemaining(key: string): number | undefined {
+    const entry = this.entries.get(key)!;
+    if (entry.expiresAt === undefined) {
+      return undefined;
+    }
+    return Math.max(0, entry.expiresAt - this.now());
+  }
+
   /** Number of entries that have not expired. */
   get size(): number {
     this.prune();
