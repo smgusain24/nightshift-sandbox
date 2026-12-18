@@ -13,6 +13,8 @@ export interface PricingRules {
   flatShippingCents: number;
   /** Percentage off the subtotal once the order has at least `minQuantity` units. */
   bulkDiscount?: { minQuantity: number; percent: number };
+  /** Percentage off the (bulk-discounted) subtotal for orders of at least `minSubtotalCents`. */
+  coupon?: { percent: number; minSubtotalCents: number };
 }
 
 export interface OrderTotals {
@@ -42,10 +44,18 @@ export function calculateTotals(items: readonly LineItem[], rules: PricingRules)
   }
 
   const bulk = rules.bulkDiscount;
-  const discountCents =
+  const bulkDiscountCents =
     bulk !== undefined && totalQuantity >= bulk.minQuantity
       ? Math.round((subtotalCents * bulk.percent) / 100)
       : 0;
+
+  const coupon = rules.coupon;
+  const afterBulkCents = subtotalCents - bulkDiscountCents;
+  const couponCents =
+    coupon !== undefined && subtotalCents > coupon.minSubtotalCents
+      ? Math.round((afterBulkCents * coupon.percent) / 100)
+      : 0;
+  const discountCents = bulkDiscountCents + couponCents;
 
   const taxableCents = subtotalCents - discountCents;
   const taxCents = Math.round(taxableCents * rules.taxRate);
