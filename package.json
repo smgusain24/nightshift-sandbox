@@ -1,0 +1,14 @@
+{
+  "name": "nightshift-sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test target for NightShift. Pull requests here contain deliberate bugs.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\""
+  }
+}
