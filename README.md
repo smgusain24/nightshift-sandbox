@@ -31,9 +31,8 @@ node --test "test/*.test.ts"
 | Module | What it does |
 | --- | --- |
 | `src/rateLimiter.ts` | Token-bucket rate limiter with an injectable clock |
-| `src/orderTotal.ts` | Order subtotal, bulk discount, tax and shipping |
-| `src/format.ts` | Formats integer cents as a money string |
-| `src/slug.ts` | Turns titles into URL slugs |
+| `src/orderTotal.ts` | Order subtotal, bulk discount, tax, shipping and receipt formatting |
+| `src/text.ts` | Text helpers: turns titles into URL slugs |
 | `src/store.ts` | Tiny in-memory key/value store with optional TTLs |
 
 ## License
