@@ -1,3 +1,5 @@
+// Text helpers shared by URLs and display code.
+
 const COMBINING_MARKS = /[\u0300-\u036f]/g;
 
 /** Turns a title into a lowercase URL slug: "Crème Brûlée, 2 ways!" -> "creme-brulee-2-ways". */
